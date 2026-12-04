@@ -9,6 +9,25 @@ any agent supporting the [Agent Skills open standard](https://github.com/agentsk
 | Skill | Description |
 |-------|-------------|
 | [pr-ready](skills/pr-ready/) | Generate PR descriptions, update changelogs, and run quality checks — auto-detects project type (Rust, Node.js, Go, Python, .NET, Java) |
+| [second-brain](skills/second-brain/) | Distill conversations into Obsidian inbox notes with verified connections, then explicitly promote reviewed ideas into atomic Zettelkasten drafts |
+| [rubberduck](skills/rubberduck/) | Have a separate AI model critique a plan or implementation, fix what it finds, and iterate until no blocking issues remain — only when a prompt asks to rubberduck or review with another model |
+| [fix-ci](skills/fix-ci/) | Diagnose and fix failing pull request checks and merge gates: read the failed job logs, find the root cause, reproduce the runner's conditions locally, fix the cause (not the symptom), and verify |
+
+### Second Brain
+
+Manually invoke `/second-brain` to capture worthwhile thoughts for review,
+`/second-brain preview` to inspect without saving, or
+`/second-brain promote <inbox note>` to develop reviewed ideas into atomic drafts.
+Use `/second-brain transcript` only when you want the available dialogue saved
+as source material rather than distilled knowledge.
+
+The default vault is `obsidian/main` under your home directory. To use another
+location, explicitly include its path in the invocation. The skill expects the
+existing PARA + Zettelkasten layout documented in
+[its vault contract](skills/second-brain/SKILL.md#vault-contract), including
+`_inbox/`, flat `notes/`, and `_meta/templates/tpl-note.md`; it does not create
+or reorganize a vault. Captures use `needs-review`, preserve attribution, and
+link only to verified notes. Existing notes are not edited without permission.
 
 ## Installation
 
@@ -72,8 +91,9 @@ default install paths for Copilot or Claude respectively.
 1. Create a new directory under `skills/` (lowercase, hyphenated)
 2. Add a `SKILL.md` with YAML frontmatter (`name`, `description`) and instructions
 3. Optionally add scripts or supplementary files in `scripts/`, `references/`, or `assets/`
-4. Run `./install.sh` to install locally
-5. Validate with `gh skill publish --dry-run` (if using gh CLI ≥ 2.90.0)
+4. Add the skill to the Available Skills table in this README
+5. Run `./install.sh` to install locally (both installers discover skills automatically)
+6. Validate with `gh skill publish --dry-run` (if using gh CLI ≥ 2.90.0)
 
 ## License
 
