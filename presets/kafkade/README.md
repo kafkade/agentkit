@@ -9,7 +9,7 @@ numbering are unchanged, so upgrades keep flowing through.
 
 | Artifact | Strategy | Change |
 | --- | --- | --- |
-| `constitution-template` | replace | The constitution adopts `AGENTS.md` instead of restating it, and adds approval gates, evidence over claims, and Git/tracker boundaries. |
+| `constitution-template` | replace | The constitution adopts `AGENTS.md` instead of restating it, and adds approval gates, evidence over claims, Git/tracker boundaries, and "specs are not releases". |
 | `spec-template` | append | Traceability (release requirement IDs, issue, ADRs), current behavior with evidence, data/security/recovery, out of scope, decisions with recommendations, and an approval log. |
 | `plan-template` | append | ADRs, data/security/recovery design, a verification matrix (criterion → command → result → evidence), revisions, and an approval log. |
 | `tasks-template` | append | Tick a task only with evidence, and closing verification and documentation tasks. |
@@ -50,10 +50,11 @@ preset's template. Fill its placeholders (product-truth documents and the
 The Claude integration writes skills to `.claude/skills/`, which both Claude
 Code and Copilot CLI read, so one copy serves both agents.
 
-Then add a short "Spec-Driven Workflow" section to the repository's
-`AGENTS.md`: which layer to use when (release requirement, issue, Spec Kit
-feature, ADR), and that the maintainer approves each phase. See
-`kafkade/rook`'s `AGENTS.md` for the reference version.
+Then add the "Spec-Driven Workflow" and "Specs and releases" sections from
+[`agents-sections.md`](agents-sections.md) to the repository's `AGENTS.md`,
+replacing its placeholders. That file is the shared wording; each repository's
+`AGENTS.md` holds its adapted copy and stays authoritative. The constitution's
+"Specs are not releases" principle points to that release policy.
 
 ## Inspect and update
 
