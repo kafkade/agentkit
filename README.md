@@ -12,6 +12,7 @@ any agent supporting the [Agent Skills open standard](https://github.com/agentsk
 | [second-brain](skills/second-brain/) | Distill conversations into Obsidian inbox notes with verified connections, then explicitly promote reviewed ideas into atomic Zettelkasten drafts |
 | [rubberduck](skills/rubberduck/) | Have a separate AI model critique a plan or implementation, fix what it finds, and iterate until no blocking issues remain — only when a prompt asks to rubberduck or review with another model |
 | [fix-ci](skills/fix-ci/) | Diagnose and fix failing pull request checks and merge gates: read the failed job logs, find the root cause, reproduce the runner's conditions locally, fix the cause (not the symptom), and verify |
+| [session-wrapup](skills/session-wrapup/) | Check whether a long session's results may be degrading, list what still needs capturing (code, configuration, documentation, GitHub issues, memories), and recommend next steps and a handoff prompt before the session is deleted |
 
 ### Second Brain
 
@@ -28,6 +29,15 @@ existing PARA + Zettelkasten layout documented in
 `_inbox/`, flat `notes/`, and `_meta/templates/tpl-note.md`; it does not create
 or reorganize a vault. Captures use `needs-review`, preserve attribution, and
 link only to verified notes. Existing notes are not edited without permission.
+
+## Spec Kit Presets
+
+| Preset | Description |
+|--------|-------------|
+| [kafkade](presets/kafkade/) | Kafkade conventions for [Spec Kit](https://github.com/github/spec-kit): the constitution adopts `AGENTS.md`, specs trace to release requirement IDs and cover data, security, and recovery, plans carry a verification matrix, and the maintainer approves each phase |
+
+Presets are installed per repository with the Specify CLI, not by
+`install.sh`; see the [preset README](presets/kafkade/README.md).
 
 ## Installation
 
