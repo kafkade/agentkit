@@ -12,7 +12,7 @@ any agent supporting the [Agent Skills open standard](https://github.com/agentsk
 | [second-brain](skills/second-brain/) | Distill conversations into Obsidian inbox notes with verified connections, then explicitly promote reviewed ideas into atomic Zettelkasten drafts |
 | [rubberduck](skills/rubberduck/) | Have a separate AI model critique a plan or implementation, fix what it finds, and iterate until no blocking issues remain — only when a prompt asks to rubberduck or review with another model |
 | [fix-ci](skills/fix-ci/) | Diagnose and fix failing pull request checks and merge gates: read the failed job logs, find the root cause, reproduce the runner's conditions locally, fix the cause (not the symptom), and verify |
-| [session-wrapup](skills/session-wrapup/) | Check whether a long session's results may be degrading, list what still needs capturing (code, configuration, documentation, GitHub issues, memories), and recommend next steps and a handoff prompt before the session is deleted |
+| [session-wrapup](skills/session-wrapup/) | Check whether a long session's results may be degrading, list what still needs capturing (code, configuration, documentation, GitHub issues, memories), and recommend next steps and a handoff prompt before the session is deleted, optionally posted as a card on a GitHub Project board (`AGENTKIT_HANDOFF_PROJECT`) |
 
 ### Second Brain
 
