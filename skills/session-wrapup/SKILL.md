@@ -22,9 +22,9 @@ and recommend next steps so the session can be closed and deleted safely.
   `.github/copilot-instructions.md`, `CLAUDE.md`, `CONTRIBUTING.md`). They
   take precedence over this skill. In particular, never commit, push, or open
   pull requests if they forbid it; leave those steps to the user.
-- This is an analysis. Don't create GitHub issues, change files, or delete
-  anything without the user's confirmation. You can't close or delete the
-  session yourself: tell the user when it's safe to.
+- This is an analysis. Don't create GitHub issues or project cards, change
+  files, or delete anything without the user's confirmation. You can't close
+  or delete the session yourself: tell the user when it's safe to.
 - Base every claim on evidence: the session's checkpoints, `git` state, files,
   and the conversation. If you can't recall the details of earlier work, read
   the checkpoints rather than guessing.
@@ -100,7 +100,52 @@ Keep the report short and scannable:
    temporaries).
 4. **Handoff prompt**: if work continues in a new session, write a short
    self-contained prompt with the branch, the state of the work, the open
-   items, and links, so the next session can start cleanly.
+   items, and links, so the next session can start cleanly. If a handoff
+   board is configured (see below), present it as the card you will post,
+   and list posting it among the items you can do; otherwise print the
+   prompt for the user to copy.
 
 Then offer to do the items you can do, and wait for the user's confirmation
 before doing any of them.
+
+## Handoff board
+
+The user can keep a GitHub Project as an at-a-glance list of the next session
+to start for each app. It is configured with the environment variable
+`AGENTKIT_HANDOFF_PROJECT`, set to `<owner>/<project-number>` (for example
+`octocat/1`). If it is unset, or `gh` can't read the project (it needs the
+`project` token scope: `gh auth refresh -s project`), skip the board, print
+the handoff prompt, and say why.
+
+The board holds one open card per app. The app is the current repository's
+name in lowercase.
+
+1. **Draft the card.**
+   - Title: `<app>: <next task in a few words>`.
+   - Body: one or two sentences on what the next session should do and why,
+     a line with the repository, branch, and any open PR, then the handoff
+     prompt in a fenced `text` block so it can be copied as is.
+2. **Find the card it replaces.** List the board's items and pick the
+   app's existing cards: those whose `App` field is the app, or, when the
+   board has no `App` option for it, whose title starts with `<app>:`.
+   Ignore cards with status `Done`. Show the user the new card and the cards
+   it would archive, then wait for confirmation.
+3. **Post it**, after confirmation:
+
+   ```bash
+   OWNER=${AGENTKIT_HANDOFF_PROJECT%/*}; NUM=${AGENTKIT_HANDOFF_PROJECT#*/}
+   PID=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
+   gh project field-list "$NUM" --owner "$OWNER" --format json  # field and option IDs
+   gh project item-list "$NUM" --owner "$OWNER" --format json --limit 200
+   ID=$(gh project item-create "$NUM" --owner "$OWNER" --title "$TITLE" \
+     --body "$BODY" --format json --jq .id)
+   gh project item-edit --id "$ID" --project-id "$PID" \
+     --field-id "$FIELD_ID" --single-select-option-id "$OPTION_ID"
+   gh project item-archive "$NUM" --owner "$OWNER" --id "$OLD_ID"
+   ```
+
+   Set `Status` to `Todo` and `App` to the app when those fields and options
+   exist. If the `App` field lacks an option for this app, don't edit the
+   field's options (that rewrites every card's value); leave it unset and
+   tell the user to add the option. Archive the replaced cards only after the
+   new card is created, then give the user the new card's board URL.
