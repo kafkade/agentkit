@@ -20,7 +20,16 @@ directly by the first heading. The core template already ends with a newline,
 so this leaves exactly one blank line; a blank line after the placeholder, or
 the `append` strategy (which adds one), makes every generated document fail
 markdownlint's MD012. The addenda are fragments, so don't lint them on their
-own.
+own: they fail MD022 and MD041. Repositories install a verbatim copy under
+`.specify/presets/kafkade/`, so add that copy to the linter's ignores. With
+markdownlint-cli2, in `.markdownlint-cli2.jsonc`:
+
+```jsonc
+"ignores": [".specify/presets/**"]
+```
+
+The documents generated from the addenda (specs, plans, task lists) are still
+linted.
 
 It deliberately doesn't install Spec Kit's Git extension: kafkade agents
 never create branches or commits.
