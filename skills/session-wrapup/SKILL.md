@@ -7,6 +7,8 @@ description: >
   next steps. Invoke when the user says "wrap up the session", "session
   wrap-up", "is this session degrading", "prepare to close this session", or
   "anything to capture before I delete this session".
+metadata:
+  version: "2.0.0"
 ---
 
 # Session wrap-up: check for degradation, capture loose ends, hand off
@@ -98,54 +100,66 @@ Keep the report short and scannable:
    push, submit a PR, delete the session) and which ones you can do now if
    they confirm (draft issues, write docs, store memories, clean up
    temporaries).
-4. **Handoff prompt**: if work continues in a new session, write a short
+4. **Handoff issue**: if work continues in a new session, write a short
    self-contained prompt with the branch, the state of the work, the open
-   items, and links, so the next session can start cleanly. If a handoff
-   board is configured (see below), present it as the card you will post,
-   and list posting it among the items you can do; otherwise print the
-   prompt for the user to copy.
+   items, and links, so the next session can start cleanly. Present it as the
+   handoff issue you will create (see below), and list creating it among the
+   items you can do.
 
 Then offer to do the items you can do, and wait for the user's confirmation
 before doing any of them.
 
-## Handoff board
+## Handoff issue
 
-The user can keep a GitHub Project as an at-a-glance list of the next session
-to start for each app. It is configured with the environment variable
-`AGENTKIT_HANDOFF_PROJECT`, set to `<owner>/<project-number>` (for example
-`octocat/1`). If it is unset, or `gh` can't read the project (it needs the
-`project` token scope: `gh auth refresh -s project`), skip the board, print
-the handoff prompt, and say why.
+The work a session leaves behind is the next thing to do in that repository,
+before anything else in its queue. So it becomes an issue in the repository the
+skill is invoked in, placed first in that repository's roadmap with the highest
+priority. Keep at most one open handoff issue per repository.
 
-The board holds one open card per app. The app is the current repository's
-name in lowercase.
+1. **Draft the issue.**
+   - Title: `Session handoff: <next task in a few words>`.
+   - Body: one or two sentences on what the next session should do and why; a
+     line with the repository, branch, and any open PR; a checklist of the
+     items still to capture or do, each saying who does it (the user or an
+     agent); then the handoff prompt in a fenced `text` block so it can be
+     copied as is.
+   - Labels: only labels the repository already has. If it has priority
+     labels (for example `P0` or `priority:high`), use the highest. Otherwise
+     start the body with "**Priority: highest.** Do this before any other work
+     in this repository."
+2. **Find the roadmap.** Look, in this order, and use the first that exists:
+   - an open tracking issue that orders the work, usually titled `Roadmap…`
+     and holding the queue as sub-issues and an ordered list in its body
+     (`gh issue list --state open --search "Roadmap in:title"`);
+   - otherwise, the repository's current open milestone: the one its roadmap
+     or release-scope document names as current, or the earliest open one.
 
-1. **Draft the card.**
-   - Title: `<app>: <next task in a few words>`.
-   - Body: one or two sentences on what the next session should do and why,
-     a line with the repository, branch, and any open PR, then the handoff
-     prompt in a fenced `text` block so it can be copied as is.
-2. **Find the card it replaces.** List the board's items and pick the
-   app's existing cards: those whose `App` field is the app, or, when the
-   board has no `App` option for it, whose title starts with `<app>:`.
-   Ignore cards with status `Done`. Show the user the new card and the cards
-   it would archive, then wait for confirmation.
-3. **Post it**, after confirmation:
+   If there is neither, say so; the issue is still created.
+3. **Find the handoff issue it replaces**: open issues whose title starts with
+   `Session handoff:`.
+4. **Show the user** the draft issue, where it will go in the roadmap, and the
+   handoff issue it would close, then wait for confirmation.
+5. **Create and place it**, after confirmation:
 
    ```bash
-   OWNER=${AGENTKIT_HANDOFF_PROJECT%/*}; NUM=${AGENTKIT_HANDOFF_PROJECT#*/}
-   PID=$(gh project view "$NUM" --owner "$OWNER" --format json --jq .id)
-   gh project field-list "$NUM" --owner "$OWNER" --format json  # field and option IDs
-   gh project item-list "$NUM" --owner "$OWNER" --format json --limit 200
-   ID=$(gh project item-create "$NUM" --owner "$OWNER" --title "$TITLE" \
-     --body "$BODY" --format json --jq .id)
-   gh project item-edit --id "$ID" --project-id "$PID" \
-     --field-id "$FIELD_ID" --single-select-option-id "$OPTION_ID"
-   gh project item-archive "$NUM" --owner "$OWNER" --id "$OLD_ID"
+   URL=$(gh issue create --title "$TITLE" --body-file handoff.md --label "$LABEL")
+   NEW=${URL##*/}
+   NEW_ID=$(gh api "repos/{owner}/{repo}/issues/$NEW" --jq .id)
+
+   # A roadmap issue: make the handoff its first sub-issue ...
+   gh api -X POST "repos/{owner}/{repo}/issues/$ROADMAP/sub_issues" -F sub_issue_id="$NEW_ID"
+   FIRST_ID=$(gh api "repos/{owner}/{repo}/issues/$ROADMAP/sub_issues" --jq '.[0].id')
+   gh api -X PATCH "repos/{owner}/{repo}/issues/$ROADMAP/sub_issues/priority" \
+     -F sub_issue_id="$NEW_ID" -F before_id="$FIRST_ID"
+   # ... and put it first in the roadmap's ordered list, with the highest
+   # priority the list uses: edit the body with `gh issue edit --body-file`.
+
+   # A milestone instead:
+   gh issue edit "$NEW" --milestone "$MILESTONE"
+
+   # Close the handoff issue it replaces:
+   gh issue close "$OLD" --reason "not planned" --comment "Superseded by #$NEW."
    ```
 
-   Set `Status` to `Todo` and `App` to the app when those fields and options
-   exist. If the `App` field lacks an option for this app, don't edit the
-   field's options (that rewrites every card's value); leave it unset and
-   tell the user to add the option. Archive the replaced cards only after the
-   new card is created, then give the user the new card's board URL.
+   Close the replaced handoff issue only after the new one is placed, then
+   give the user the new issue's URL and its place in the roadmap.
